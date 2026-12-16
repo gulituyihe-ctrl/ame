@@ -1,9 +1,9 @@
 use std::sync::Mutex;
 
-fn machine_learning(byte: &[u8]) {
+pub fn machine_learning(byte: &[u8]) {
     //バイト同士の連続性を調べる
     //1バイトの値をvecに保存していく
-    for i in 0..byte.len() {
+    for i in 0..byte.len().saturating_sub(1) {
         //その値を取り出す
         let this_word = byte[i];
 
@@ -17,21 +17,44 @@ fn machine_learning(byte: &[u8]) {
         this_vec.push(next_word);
 
         for count in 0..DICTIONARY.lock().unwrap().len() {
-            //DICTIONARYに同じ値が登録されているかを調べる
+            let mut loop_flag = true;
+            let mut byte_count = 2;
 
-            //登録されていない場合、登録して終了
-
-            //登録されている場合、num_of_occurrencesを+1して次の文字が登録されているかを調べる
+            while loop_flag == true {
+                //DICTIONARYに同じ値が登録されているかを調べる
+                let mut dict = DICTIONARY.lock().unwrap();
+                if dict[count].between_words.clone() != this_vec {
+                    //登録されていない場合、登録して終了
+                    dict.push(Dictionary::new(this_vec.clone()));
+                    return;
+                } else {
+                    //登録されている場合、num_of_occurrencesを+1して次の文字が登録されているかを調べる
+                    dict[count].num_of_occurrences += 1;
+                    this_vec.push(byte[i + byte_count]);
+                }
+            }
         }
     }
+    println!("{}", DICTIONARY.lock().unwrap().len());
 }
 
 //つながりは辞書に保存する
 
 //辞書にはつながり、つながりの現れた回数を保存する
+#[derive(Clone)]
 struct Dictionary {
     between_words: Vec<u8>,
     num_of_occurrences: usize,
+}
+
+impl Dictionary {
+    fn new(vec_data: Vec<u8>) -> Self {
+        //初期値を登録
+        Self {
+            between_words: vec_data,
+            num_of_occurrences: 1,
+        }
+    }
 }
 
 static DICTIONARY: Mutex<Vec<Dictionary>> = Mutex::new(Vec::new());

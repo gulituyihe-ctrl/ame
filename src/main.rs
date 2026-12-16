@@ -1,3 +1,5 @@
+use crate::bpe_text::text_to_llm;
+
 mod ame_core;
 mod bpe_text;
 
@@ -6,4 +8,5 @@ fn main() {
     //BPEを使った日本語分割
 
     //日本語をutf-8の数列のイテレータに変換してaiへ送る
+    text_to_llm("Hello,World!");
 }
