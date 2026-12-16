@@ -7,6 +7,8 @@ pub fn machine_learning(byte: &[u8]) {
         //その値を取り出す
         let this_word = byte[i];
 
+        println!("{}", this_word);
+
         //その次の値を取り出す
         let next_word = byte[i + 1];
 
@@ -16,13 +18,17 @@ pub fn machine_learning(byte: &[u8]) {
         this_vec.push(this_word);
         this_vec.push(next_word);
 
-        for count in 0..DICTIONARY.lock().unwrap().len() {
+        let mut dict = DICTIONARY.lock().unwrap();
+
+        //このループ処理が動いてない
+        for count in 0..dict.len() {
             let mut loop_flag = true;
-            let mut byte_count = 2;
+            let mut byte_count = 1;
+
+            println!("{}", loop_flag);
 
             while loop_flag == true {
                 //DICTIONARYに同じ値が登録されているかを調べる
-                let mut dict = DICTIONARY.lock().unwrap();
                 if dict[count].between_words.clone() != this_vec {
                     //登録されていない場合、登録して終了
                     dict.push(Dictionary::new(this_vec.clone()));
@@ -30,6 +36,7 @@ pub fn machine_learning(byte: &[u8]) {
                 } else {
                     //登録されている場合、num_of_occurrencesを+1して次の文字が登録されているかを調べる
                     dict[count].num_of_occurrences += 1;
+                    byte_count += 1;
                     this_vec.push(byte[i + byte_count]);
                 }
             }
