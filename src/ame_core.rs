@@ -26,7 +26,7 @@ pub fn machine_learning(byte: &[u8]) {
                 if dict[count].between_words.clone() != this_vec {
                     //登録されていない場合、登録して終了
                     dict.push(Dictionary::new(this_vec.clone()));
-                    return;
+                    loop_flag = false;
                 } else {
                     //登録されている場合、num_of_occurrencesを+1して次の文字が登録されているかを調べる
                     dict[count].num_of_occurrences += 1;
