@@ -20,7 +20,11 @@ pub fn machine_learning(byte: &[u8]) {
 
         let mut dict = DICTIONARY.lock().unwrap();
 
+        //newの引数考える
+        dict.push(Dictionary::new());
+
         //このループ処理が動いてない
+        //dictからその値があるか調べる
         for count in 0..dict.len() {
             let mut loop_flag = true;
             let mut byte_count = 1;
@@ -31,7 +35,9 @@ pub fn machine_learning(byte: &[u8]) {
                 //DICTIONARYに同じ値が登録されているかを調べる
                 if dict[count].between_words.clone() != this_vec {
                     //登録されていない場合、登録して終了
-                    dict.push(Dictionary::new(this_vec.clone()));
+                    if count == dict.len() {
+                        dict.push(Dictionary::new(this_vec.clone()));
+                    }
                     loop_flag = false;
                 } else {
                     //登録されている場合、num_of_occurrencesを+1して次の文字が登録されているかを調べる
