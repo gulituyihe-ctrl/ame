@@ -7,8 +7,6 @@ pub fn machine_learning(byte: &[u8]) {
         //その値を取り出す
         let this_word = byte[i];
 
-        println!("{}", this_word);
-
         //その次の値を取り出す
         let next_word = byte[i + 1];
 
@@ -21,34 +19,37 @@ pub fn machine_learning(byte: &[u8]) {
         let mut dict = DICTIONARY.lock().unwrap();
 
         //newの引数考える
-        dict.push(Dictionary::new());
+        if dict.len() <= 0 {
+            dict.push(Dictionary::new(this_vec.clone()));
+        } else {
+            for count in 0..dict.len() {
+                let mut loop_flag = true;
+                let mut byte_count = 1;
 
-        //このループ処理が動いてない
-        //dictからその値があるか調べる
-        for count in 0..dict.len() {
-            let mut loop_flag = true;
-            let mut byte_count = 1;
-
-            println!("{}", loop_flag);
-
-            while loop_flag == true {
-                //DICTIONARYに同じ値が登録されているかを調べる
-                if dict[count].between_words.clone() != this_vec {
-                    //登録されていない場合、登録して終了
-                    if count == dict.len() {
-                        dict.push(Dictionary::new(this_vec.clone()));
+                while loop_flag == true {
+                    //DICTIONARYに同じ値が登録されているかを調べる
+                    if dict[count].between_words.clone() != this_vec {
+                        //登録されていない場合、登録して終了
+                        if count == dict.len() {
+                            dict.push(Dictionary::new(this_vec.clone()));
+                        }
+                        loop_flag = false;
+                    } else {
+                        //登録されている場合、num_of_occurrencesを+1して次の文字が登録されているかを調べる
+                        dict[count].num_of_occurrences += 1;
+                        byte_count += 1;
+                        this_vec.push(byte[i + byte_count]);
                     }
-                    loop_flag = false;
-                } else {
-                    //登録されている場合、num_of_occurrencesを+1して次の文字が登録されているかを調べる
-                    dict[count].num_of_occurrences += 1;
-                    byte_count += 1;
-                    this_vec.push(byte[i + byte_count]);
                 }
             }
         }
     }
-    println!("{}", DICTIONARY.lock().unwrap().len());
+    let mut dict = DICTIONARY.lock().unwrap();
+    let mut a: Vec<u8> = Vec::new();
+    for i in 0..dict.len() {
+        a.push(dict[i].between_words[0].clone());
+        println!("{}", a[i]);
+    }
 }
 
 //つながりは辞書に保存する
