@@ -9,4 +9,10 @@ fn main() {
 
     //日本語をutf-8の数列のイテレータに変換してaiへ送る
     text_to_llm("Hello,World!");
+    match ame_core::prediction_word("Hello") {
+        Some(word) => {
+            println!("{:?}", word.between_words);
+        }
+        None => println!("error"),
+    };
 }
