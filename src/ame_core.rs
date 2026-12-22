@@ -11,22 +11,18 @@ pub fn machine_learning(byte: &[u8]) {
             dict.push(Dictionary::new(this_vec));
         } else {
             let mut loop_flag = true;
-            let mut byte_count = 1;
+
+            //調べているつながりの文字数
+            let mut byte_count = 2;
 
             while loop_flag == true {
                 //DICTIONARYに同じ値が登録されているかを調べる
                 for count in 0..dict.len() {
                     if dict[count].between_words.clone() != this_vec {
+                        //dictの数だけ値を調べて登録されているかどうかをboolで返す
+                        let found = search_ufe(dict.clone(), this_vec.clone());
+
                         //登録されていない場合、登録して終了
-                        let mut found = false;
-
-                        for c in 0..dict.len() {
-                            if dict[c].between_words == this_vec {
-                                found = true;
-                                break;
-                            }
-                        }
-
                         if found == false {
                             dict.push(Dictionary::new(this_vec.clone()));
                             loop_flag = false;
@@ -35,7 +31,7 @@ pub fn machine_learning(byte: &[u8]) {
                         //登録されている場合、num_of_occurrencesを+1して次の文字が登録されているかを調べる
                         dict[count].num_of_occurrences += 1;
                         byte_count += 1;
-                        if i + byte_count <= byte.len().saturating_sub(1) {
+                        if i + byte_count - 1 <= byte.len().saturating_sub(1) {
                             this_vec.push(byte[i + byte_count]);
                         }
                     }
@@ -43,17 +39,6 @@ pub fn machine_learning(byte: &[u8]) {
             }
         }
     }
-    let mut dict = DICTIONARY.lock().unwrap();
-    for i in 0..dict.len() {
-        print!("{}", dict[i].between_words[0].clone());
-    }
-    let mut a: Vec<u8> = Vec::new();
-    //for i in 0..dict.len() {
-    //a.push(dict[i].between_words[0].clone());
-    //}
-    /*for i in 0..a.len() {
-        println!("{}", a[i]);
-    }*/
 }
 
 fn byte_return_vec(byte: &[u8], i: usize) -> Vec<u8> {
@@ -70,6 +55,25 @@ fn byte_return_vec(byte: &[u8], i: usize) -> Vec<u8> {
     this_vec.push(next_word);
 
     this_vec
+}
+
+fn search_ufe(dict: Vec<Dictionary>, this_vec: Vec<u8>) -> bool {
+    let mut bl = false;
+
+    for c in 0..dict.len() - 1 {
+        if dict[c].between_words == this_vec {
+            bl = true;
+            break;
+        }
+    }
+    bl
+}
+
+//辞書から次に来る文字を予測する
+pub fn prediction_word(text: &str) {
+    let txt = text.as_bytes();
+
+    //文字の並びから一番頻度の高いつながりを辞書から選ぶ
 }
 
 //つながりは辞書に保存する
