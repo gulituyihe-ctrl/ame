@@ -16,34 +16,52 @@ pub fn machine_learning(byte: &[u8]) {
             let mut byte_count = 2;
 
             while loop_flag == true {
-                //DICTIONARYに同じ値が登録されているかを調べる
-                for count in 0..dict.len() {
-                    if dict[count].between_words.clone() != this_vec {
-                        //dictの数だけ値を調べて登録されているかどうかをboolで返す
-                        let found = search_ufe(dict.clone(), this_vec.clone());
+                if search_ufe(dict.clone(), this_vec.clone()) {
+                    //すでにthis_vecの値が登録されている場合の処理
+                    for count in 0..dict.len() {
+                        if dict[count].between_words == this_vec {
+                            dict[count].num_of_occurrences += 1;
+                            let mut tv = this_vec.clone();
+                            tv.pop();
+                            for c in 0..dict.len() {
+                                if dict[c].between_words == tv {
+                                    dict[c].relationship_value[return_relationship_value(
+                                        count,
+                                        dict[c].relationship_value.clone(),
+                                    )
+                                    .clone()]
+                                    .clone()
+                                    .1 += 1;
+                                }
+                            }
 
-                        //登録されていない場合、登録して終了
-                        if found == false {
-                            dict.push(Dictionary::new(this_vec.clone()));
-                            //1つ前の値との関係値に登録されているかを調べる
+                            byte_count += 1;
+                            if i + byte_count - 1 < byte.len() {
+                                this_vec.push(byte[i + byte_count - 1]);
+                            } else {
+                                loop_flag = false;
+                            }
+                            break;
+                        }
+                    }
+                } else {
+                    //登録されていない場合の処理
+                    dict.push(Dictionary::new(this_vec.clone()));
+                    for count in 0..dict.len() {
+                        //1つ前の値を調べる
+                        let mut tv = this_vec.clone();
+                        tv.pop();
+                        if dict[count].between_words == tv {
                             if !serch_relationship_value(
                                 dict.len() - 1,
                                 dict[count].relationship_value.clone(),
                             ) {
-                                //登録先が全部同じ値になっているらしい
-                                let c = dict.len();
-                                dict[count].relationship_value.push(c - 1);
+                                let c = dict.len() - 1;
+                                dict[count].relationship_value.push((c, 1));
                             }
-                            loop_flag = false;
-                        }
-                    } else {
-                        //登録されている場合、num_of_occurrencesを+1して次の文字が登録されているかを調べる
-                        dict[count].num_of_occurrences += 1;
-                        byte_count += 1;
-                        if i + byte_count - 1 < byte.len() {
-                            this_vec.push(byte[i + byte_count - 1]);
                         }
                     }
+                    loop_flag = false;
                 }
             }
         }
@@ -54,18 +72,15 @@ fn byte_return_vec(byte: &[u8], i: usize) -> Vec<u8> {
     //その値を取り出す
     let this_word = byte[i];
 
-    //その次の値を取り出す
-    let next_word = byte[i + 1];
-
-    //それらをVecに保存する
+    //それをVecに保存する
     let mut this_vec = Vec::new();
 
     this_vec.push(this_word);
-    this_vec.push(next_word);
 
     this_vec
 }
 
+//dictの数だけ値を調べて登録されているかどうかをboolで返す
 fn search_ufe(dict: Vec<Dictionary>, this_vec: Vec<u8>) -> bool {
     let mut bl = false;
 
@@ -83,7 +98,7 @@ pub fn prediction_word(text: &str) -> Option<Dictionary> {
     let txt = text.as_bytes();
 
     //文字の並びから一番頻度の高いつながりを辞書から選ぶ
-    for i in 0..txt.len() - 1 {
+    for i in 0..txt.len() {
         let mut text: Vec<u8> = vec![];
         //文字の並びから次の文字を予測する
         for i2 in i..txt.len() {
@@ -96,7 +111,7 @@ pub fn prediction_word(text: &str) -> Option<Dictionary> {
         }
         return word_vec
             .iter()
-            .map(|&index| &dict[index])
+            .map(|&index| &dict[index.0])
             .max_by_key(|word| word.num_of_occurrences)
             .cloned();
     }
@@ -104,19 +119,29 @@ pub fn prediction_word(text: &str) -> Option<Dictionary> {
 }
 
 //配列番号とrelationship_valueの中の配列から関係値にその値が含まれているかを調べる
-fn serch_relationship_value(index: usize, relationship_value: Vec<usize>) -> bool {
-    for i in relationship_value.iter() {
-        if *i == index {
+fn serch_relationship_value(index: usize, relationship_value: Vec<(usize, usize)>) -> bool {
+    for i in 0..relationship_value.len() {
+        if relationship_value[i].0 == index {
             return true;
         }
     }
     false
 }
 
+//relationship_valueのboolではなく配列番号を返す
+fn return_relationship_value(index: usize, relationship_value: Vec<(usize, usize)>) -> usize {
+    for i in 0..relationship_value.len() {
+        if relationship_value[i].0 == index {
+            return i;
+        }
+    }
+    return relationship_value.len() + 1;
+}
+
 //その内容から始まる文字の関係値を探す
-fn choice_word(txt: &[u8]) -> Vec<usize> {
+fn choice_word(txt: &[u8]) -> Vec<(usize, usize)> {
     let mut dict = DICTIONARY.lock().unwrap();
-    let mut relationship_value: Vec<usize> = vec![];
+    let mut relationship_value: Vec<(usize, usize)> = vec![];
     for i in 0..dict.len() - 1 {
         let between_words = dict[i].between_words.clone();
         if between_words == txt {
@@ -133,7 +158,8 @@ fn choice_word(txt: &[u8]) -> Vec<usize> {
 pub struct Dictionary {
     pub between_words: Vec<u8>,
     num_of_occurrences: usize,
-    relationship_value: Vec<usize>,
+    //関係値とそれが何度現れたかを同時に書いておく
+    relationship_value: Vec<(usize, usize)>,
 }
 
 impl Dictionary {
