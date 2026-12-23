@@ -9,9 +9,9 @@ fn main() {
 
     //日本語をutf-8の数列のイテレータに変換してaiへ送る
     text_to_llm("Hello,World!");
-    match ame_core::prediction_word("Hello") {
+    match ame_core::prediction_word("H") {
         Some(word) => {
-            println!("{:?}", word.between_words);
+            println!("{}", std::str::from_utf8(&word.between_words).unwrap());
         }
         None => println!("error"),
     };

@@ -30,6 +30,7 @@ pub fn machine_learning(byte: &[u8]) {
                                 dict.len() - 1,
                                 dict[count].relationship_value.clone(),
                             ) {
+                                //登録先が全部同じ値になっているらしい
                                 let c = dict.len();
                                 dict[count].relationship_value.push(c - 1);
                             }
@@ -39,7 +40,7 @@ pub fn machine_learning(byte: &[u8]) {
                         //登録されている場合、num_of_occurrencesを+1して次の文字が登録されているかを調べる
                         dict[count].num_of_occurrences += 1;
                         byte_count += 1;
-                        if i + byte_count - 1 <= byte.len() {
+                        if i + byte_count - 1 < byte.len() {
                             this_vec.push(byte[i + byte_count - 1]);
                         }
                     }
@@ -68,7 +69,7 @@ fn byte_return_vec(byte: &[u8], i: usize) -> Vec<u8> {
 fn search_ufe(dict: Vec<Dictionary>, this_vec: Vec<u8>) -> bool {
     let mut bl = false;
 
-    for c in 0..dict.len() - 1 {
+    for c in 0..dict.len() {
         if dict[c].between_words == this_vec {
             bl = true;
             break;
@@ -79,21 +80,25 @@ fn search_ufe(dict: Vec<Dictionary>, this_vec: Vec<u8>) -> bool {
 
 //辞書から次に来る文字を予測する
 pub fn prediction_word(text: &str) -> Option<Dictionary> {
-    let mut dict = DICTIONARY.lock().unwrap();
     let txt = text.as_bytes();
 
     //文字の並びから一番頻度の高いつながりを辞書から選ぶ
     for i in 0..txt.len() - 1 {
         let mut text: Vec<u8> = vec![];
         //文字の並びから次の文字を予測する
-        for i2 in i..txt.len() - 1 {
+        for i2 in i..txt.len() {
             text.push(txt[i2]);
         }
         let word_vec = choice_word(&text);
+        let mut dict = DICTIONARY.lock().unwrap();
         if word_vec.len() <= 0 {
             continue;
         }
-        return Some(dict[word_vec[0]].clone());
+        return word_vec
+            .iter()
+            .map(|&index| &dict[index])
+            .max_by_key(|word| word.num_of_occurrences)
+            .cloned();
     }
     None
 }
