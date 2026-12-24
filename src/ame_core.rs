@@ -4,6 +4,7 @@ pub fn machine_learning(byte: &[u8]) {
     //バイト同士の連続性を調べる
     //1バイトの値をvecに保存していく
     for i in 0..byte.len().saturating_sub(1) {
+        //現在学習する文字列
         let mut this_vec = byte_return_vec(byte, i);
         let mut dict = DICTIONARY.lock().unwrap();
 
@@ -23,6 +24,8 @@ pub fn machine_learning(byte: &[u8]) {
                             dict[count].num_of_occurrences += 1;
                             let mut tv = this_vec.clone();
                             tv.pop();
+
+                            //関係値の出現回数を一回増やす
                             for c in 0..dict.len() {
                                 if dict[c].between_words == tv {
                                     dict[c].relationship_value[return_relationship_value(
@@ -57,7 +60,9 @@ pub fn machine_learning(byte: &[u8]) {
                                 dict[count].relationship_value.clone(),
                             ) {
                                 let c = dict.len() - 1;
-                                dict[count].relationship_value.push((c, 1));
+                                dict[count].relationship_value.push((c.clone(), 1));
+                                let dict_re = dict[count].relationship_value.len();
+                                dict[count].relationship_value[dict_re - 1].1 = 1;
                             }
                         }
                     }
@@ -139,8 +144,9 @@ fn return_relationship_value(index: usize, relationship_value: Vec<(usize, usize
 }
 
 //その内容から始まる文字の関係値を探す
+//要変更 関係値を遡って行って長い文字列を返すようにする
 fn choice_word(txt: &[u8]) -> Vec<(usize, usize)> {
-    let mut dict = DICTIONARY.lock().unwrap();
+    let dict = DICTIONARY.lock().unwrap();
     let mut relationship_value: Vec<(usize, usize)> = vec![];
     for i in 0..dict.len() - 1 {
         let between_words = dict[i].between_words.clone();
