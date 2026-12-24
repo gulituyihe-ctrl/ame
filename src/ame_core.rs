@@ -100,8 +100,40 @@ fn search_ufe(dict: Vec<Dictionary>, this_vec: Vec<u8>) -> bool {
 
 //辞書から次に来る文字を予測する
 pub fn prediction_word(text: &str) -> Option<Dictionary> {
-    let txt = text.as_bytes();
+    let mut txt = text.as_bytes().to_vec();
 
+    //ラベル付きループを使って実装
+    'prediction: loop {
+        let mut dict = DICTIONARY.lock().unwrap();
+        //文字の並びから一番頻度の高いつながりを辞書から選ぶ
+        for i in 0..dict.len() {
+            if dict[i].between_words.clone() != txt.clone() {
+                //辞書に登録されていない場合
+                //その文字列で機械学習を行う
+                for _ in 0..txt.len() {
+                    machine_learning(&txt.clone());
+                }
+                let dcount = dict.len() - 1;
+                //辞書の現時点の最後の要素を返す
+                return Some(dict[dcount].clone());
+            } else {
+                //辞書に登録されている場合
+                //辞書の要素にrelationship_valueがあるかどうかを調べる
+                if dict[i].relationship_value.len() > 0 {
+                    //relationship_valueがある場合
+                    //relationship_valueの要素から出現率の一番高いものを選ぶ
+                    let a =
+                        select_appearance_relationship_value(dict[i].relationship_value.clone());
+                    txt = dict[a].between_words.clone();
+                    continue 'prediction;
+                } else {
+                    //relationship_valueがない場合
+                    return Some(dict[i].clone());
+                }
+            }
+        }
+    }
+    /*
     //文字の並びから一番頻度の高いつながりを辞書から選ぶ
     for i in 0..txt.len() {
         let mut text: Vec<u8> = vec![];
@@ -112,15 +144,18 @@ pub fn prediction_word(text: &str) -> Option<Dictionary> {
         let word_vec = choice_word(&text);
         let mut dict = DICTIONARY.lock().unwrap();
         if word_vec.len() <= 0 {
-            continue;
+            return word_vec
+                .iter()
+                .map(|&index| &dict[index.0])
+                .max_by_key(|word| word.num_of_occurrences)
+                .cloned();
+        } else {
+            //関係値の出現回数が一番高い値になっている要素を選ぶ
+
         }
-        return word_vec
-            .iter()
-            .map(|&index| &dict[index.0])
-            .max_by_key(|word| word.num_of_occurrences)
-            .cloned();
     }
     None
+    */
 }
 
 //配列番号とrelationship_valueの中の配列から関係値にその値が含まれているかを調べる
@@ -144,7 +179,6 @@ fn return_relationship_value(index: usize, relationship_value: Vec<(usize, usize
 }
 
 //その内容から始まる文字の関係値を探す
-//要変更 関係値を遡って行って長い文字列を返すようにする
 fn choice_word(txt: &[u8]) -> Vec<(usize, usize)> {
     let dict = DICTIONARY.lock().unwrap();
     let mut relationship_value: Vec<(usize, usize)> = vec![];
@@ -155,6 +189,17 @@ fn choice_word(txt: &[u8]) -> Vec<(usize, usize)> {
         }
     }
     relationship_value
+}
+
+//relationship_valueの出現数が一番多いものを返す
+fn select_appearance_relationship_value(relationship_value: Vec<(usize, usize)>) -> usize {
+    let mut max = 0;
+    for i in 0..relationship_value.len() {
+        if max <= relationship_value[i].1 {
+            max = relationship_value[i].1;
+        }
+    }
+    max
 }
 
 //つながりは辞書に保存する
