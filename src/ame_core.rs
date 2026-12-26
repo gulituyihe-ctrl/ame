@@ -14,7 +14,7 @@ pub fn machine_learning(byte: &[u8]) {
             let mut loop_flag = true;
 
             //調べているつながりの文字数
-            let mut byte_count = 2;
+            let mut byte_count = 1;
 
             while loop_flag == true {
                 if search_ufe(dict.clone(), this_vec.clone()) {
@@ -37,13 +37,13 @@ pub fn machine_learning(byte: &[u8]) {
                                     .1 += 1;
                                 }
                             }
-
                             byte_count += 1;
                             if i + byte_count - 1 < byte.len() {
                                 this_vec.push(byte[i + byte_count - 1]);
                             } else {
                                 loop_flag = false;
                             }
+
                             break;
                         }
                     }
@@ -107,16 +107,29 @@ pub fn prediction_word(text: &str) -> Option<Dictionary> {
         let mut dict = DICTIONARY.lock().unwrap();
         //文字の並びから一番頻度の高いつながりを辞書から選ぶ
         for i in 0..dict.len() {
-            if dict[i].between_words.clone() != txt.clone() {
+            /*if dict[i].between_words != txt {
+                println!("値:{:?}", txt.clone());
+                /*for x in 0..dict.len() {
+                    println!("{}", std::str::from_utf8(&dict[x].between_words).unwrap());
+                }*/
+                if i <= dict.len() - 1 {
+                    print!("{}", i);
+                    continue;
+                }
                 //辞書に登録されていない場合
                 //その文字列で機械学習を行う
+                drop(dict);
                 for _ in 0..txt.len() {
                     machine_learning(&txt.clone());
                 }
+                let dict = DICTIONARY.lock().unwrap();
+
+                return dict.last().cloned();
                 let dcount = dict.len() - 1;
                 //辞書の現時点の最後の要素を返す
                 return Some(dict[dcount].clone());
             } else {
+                println!("go");
                 //辞書に登録されている場合
                 //辞書の要素にrelationship_valueがあるかどうかを調べる
                 if dict[i].relationship_value.len() > 0 {
@@ -127,35 +140,13 @@ pub fn prediction_word(text: &str) -> Option<Dictionary> {
                     txt = dict[a].between_words.clone();
                     continue 'prediction;
                 } else {
+                    println!("OK");
                     //relationship_valueがない場合
                     return Some(dict[i].clone());
                 }
-            }
+            }*/
         }
     }
-    /*
-    //文字の並びから一番頻度の高いつながりを辞書から選ぶ
-    for i in 0..txt.len() {
-        let mut text: Vec<u8> = vec![];
-        //文字の並びから次の文字を予測する
-        for i2 in i..txt.len() {
-            text.push(txt[i2]);
-        }
-        let word_vec = choice_word(&text);
-        let mut dict = DICTIONARY.lock().unwrap();
-        if word_vec.len() <= 0 {
-            return word_vec
-                .iter()
-                .map(|&index| &dict[index.0])
-                .max_by_key(|word| word.num_of_occurrences)
-                .cloned();
-        } else {
-            //関係値の出現回数が一番高い値になっている要素を選ぶ
-
-        }
-    }
-    None
-    */
 }
 
 //配列番号とrelationship_valueの中の配列から関係値にその値が含まれているかを調べる
