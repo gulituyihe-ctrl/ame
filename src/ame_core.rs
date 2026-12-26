@@ -105,46 +105,38 @@ pub fn prediction_word(text: &str) -> Option<Dictionary> {
     //ラベル付きループを使って実装
     'prediction: loop {
         let mut dict = DICTIONARY.lock().unwrap();
+
+        if dict.len() == 0 {
+            println!("学習を行ってください");
+            return None;
+        }
         //文字の並びから一番頻度の高いつながりを辞書から選ぶ
         for i in 0..dict.len() {
-            /*if dict[i].between_words != txt {
-                println!("値:{:?}", txt.clone());
-                /*for x in 0..dict.len() {
-                    println!("{}", std::str::from_utf8(&dict[x].between_words).unwrap());
-                }*/
-                if i <= dict.len() - 1 {
-                    print!("{}", i);
-                    continue;
+            //その文字の並びが辞書に登録されているかどうか
+            if dict[i].between_words != txt.to_vec() {
+                if i == dict.len() - 1 {
+                    //辞書に登録されていない場合
+                    //その文字列で機械学習を行う
+                    for _ in 0..txt.len() {
+                        machine_learning(&txt);
+                    }
                 }
-                //辞書に登録されていない場合
-                //その文字列で機械学習を行う
-                drop(dict);
-                for _ in 0..txt.len() {
-                    machine_learning(&txt.clone());
-                }
-                let dict = DICTIONARY.lock().unwrap();
+                continue;
+            }
 
-                return dict.last().cloned();
-                let dcount = dict.len() - 1;
-                //辞書の現時点の最後の要素を返す
-                return Some(dict[dcount].clone());
-            } else {
-                println!("go");
-                //辞書に登録されている場合
-                //辞書の要素にrelationship_valueがあるかどうかを調べる
-                if dict[i].relationship_value.len() > 0 {
-                    //relationship_valueがある場合
-                    //relationship_valueの要素から出現率の一番高いものを選ぶ
-                    let a =
-                        select_appearance_relationship_value(dict[i].relationship_value.clone());
-                    txt = dict[a].between_words.clone();
-                    continue 'prediction;
-                } else {
-                    println!("OK");
-                    //relationship_valueがない場合
-                    return Some(dict[i].clone());
-                }
-            }*/
+            println!("go");
+            //辞書に登録されている場合
+            //辞書の要素にrelationship_valueがあるかどうかを調べる
+            if dict[i].relationship_value.len() > 0 {
+                //relationship_valueがある場合
+                //relationship_valueの要素から出現率の一番高いものを選ぶ
+                let a = select_appearance_relationship_value(dict[i].relationship_value.clone());
+                txt = dict[a].between_words.clone();
+                println!("{:?}", txt.clone());
+                continue 'prediction;
+            }
+            //relationship_valueがない場合
+            return Some(dict[i].clone());
         }
     }
 }
