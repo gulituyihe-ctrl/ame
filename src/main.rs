@@ -11,10 +11,6 @@ fn main() {
     for _ in 0..11 {
         text_to_llm("Hello,World!");
     }
-    /*print!(
-        "{}",
-        std::str::from_utf8(&[72, 72, 101, 108, 108, 111, 44, 87, 111]).unwrap()
-    );*/
     match ame_core::prediction_word("H") {
         Some(word) => {
             println!("{}", std::str::from_utf8(&word.between_words).unwrap());
