@@ -105,7 +105,7 @@ pub fn prediction_word(text: &str) -> Option<Dictionary> {
 
     //ラベル付きループを使って実装
     'prediction: loop {
-        let mut dict = DICTIONARY.lock().unwrap();
+        let dict = DICTIONARY.lock().unwrap();
 
         if dict.len() == 0 {
             println!("学習を行ってください");
