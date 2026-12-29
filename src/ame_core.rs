@@ -3,7 +3,7 @@ use std::sync::Mutex;
 pub fn machine_learning(byte: &[u8]) {
     //バイト同士の連続性を調べる
     //1バイトの値をvecに保存していく
-    for i in 0..byte.len().saturating_sub(1) {
+    for i in 0..byte.len() {
         //現在学習する文字列
         let mut this_vec = byte_return_vec(byte, i);
 
