@@ -65,13 +65,11 @@ pub fn machine_learning(byte: &[u8]) {
 }
 
 //dictの関係値の出現数を1追加する処理
-fn add_relationship_value(dict: Vec<Dictionary>, this_vec: Vec<u8>, count: usize) {
+fn add_relationship_value(mut dict: Vec<Dictionary>, this_vec: Vec<u8>, count: usize) {
     for i in 0..dict.len() {
         if dict[i].between_words == this_vec {
-            dict[i].relationship_value
-                [return_relationship_value(count, dict[i].relationship_value.clone()).clone()]
-            .clone()
-            .1 += 1;
+            let index = return_relationship_value(count, dict[i].relationship_value.clone());
+            dict[i].relationship_value[index].1 += 1;
         }
     }
 }
@@ -160,19 +158,6 @@ fn return_relationship_value(index: usize, relationship_value: Vec<(usize, usize
         }
     }
     return relationship_value.len() + 1;
-}
-
-//その内容から始まる文字の関係値を探す
-fn choice_word(txt: &[u8]) -> Vec<(usize, usize)> {
-    let dict = DICTIONARY.lock().unwrap();
-    let mut relationship_value: Vec<(usize, usize)> = vec![];
-    for i in 0..dict.len() - 1 {
-        let between_words = dict[i].between_words.clone();
-        if between_words == txt {
-            relationship_value = dict[i].relationship_value.clone();
-        }
-    }
-    relationship_value
 }
 
 //relationship_valueの出現数が一番多いものを返す
