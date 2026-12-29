@@ -8,7 +8,7 @@ fn main() {
     //BPEを使った日本語分割
 
     //日本語をutf-8の数列のイテレータに変換してaiへ送る
-    for _ in 0..10 {
+    for _ in 0..11 {
         text_to_llm("Hello,World!");
     }
     /*print!(

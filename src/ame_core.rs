@@ -35,7 +35,6 @@ pub fn machine_learning(byte: &[u8]) {
                             } else {
                                 loop_flag = false;
                             }
-
                             break;
                         }
                     }
@@ -128,7 +127,6 @@ pub fn prediction_word(text: &str) -> Option<Dictionary> {
                 continue;
             }
 
-            println!("go");
             //辞書に登録されている場合
             //辞書の要素にrelationship_valueがあるかどうかを調べる
             if dict[i].relationship_value.len() > 0 {
@@ -136,7 +134,6 @@ pub fn prediction_word(text: &str) -> Option<Dictionary> {
                 //relationship_valueの要素から出現率の一番高いものを選ぶ
                 let a = select_appearance_relationship_value(dict[i].relationship_value.clone());
                 txt = dict[a].between_words.clone();
-                println!("{:?}", txt.clone());
                 continue 'prediction;
             }
             //relationship_valueがない場合
@@ -182,8 +179,8 @@ fn choice_word(txt: &[u8]) -> Vec<(usize, usize)> {
 fn select_appearance_relationship_value(relationship_value: Vec<(usize, usize)>) -> usize {
     let mut max = 0;
     for i in 0..relationship_value.len() {
-        if max <= relationship_value[i].1 {
-            max = relationship_value[i].1;
+        if max < relationship_value[i].1 {
+            max = relationship_value[i].0;
         }
     }
     max
