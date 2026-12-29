@@ -28,7 +28,7 @@ pub fn machine_learning(byte: &[u8]) {
                             tv.pop();
 
                             //関係値の出現回数を一回増やす
-                            add_relationship_value(dict.clone(), tv, count);
+                            add_relationship_value(&mut dict, tv, count);
                             byte_count += 1;
                             if i + byte_count - 1 < byte.len() {
                                 this_vec.push(byte[i + byte_count - 1]);
@@ -65,7 +65,7 @@ pub fn machine_learning(byte: &[u8]) {
 }
 
 //dictの関係値の出現数を1追加する処理
-fn add_relationship_value(mut dict: Vec<Dictionary>, this_vec: Vec<u8>, count: usize) {
+fn add_relationship_value(dict: &mut Vec<Dictionary>, this_vec: Vec<u8>, count: usize) {
     for i in 0..dict.len() {
         if dict[i].between_words == this_vec {
             let index = return_relationship_value(count, dict[i].relationship_value.clone());
