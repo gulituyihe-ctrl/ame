@@ -2,7 +2,6 @@ use crate::bpe_text::text_to_llm;
 
 mod ame_core;
 mod bpe_text;
-mod scraping;
 
 fn main() {
     //transform
